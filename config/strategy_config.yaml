@@ -1,0 +1,71 @@
+# Fixed Income RV Strategy — configuration
+# All paths are relative to project root.
+
+strategy:
+  type: steepener_2s10s
+  tenors: [2, 10]
+  initial_capital: 1_000_000
+  margins:
+    - 0.02    # 2%  → 50x leverage
+    - 0.10    # 10% → 10x leverage
+  start_date: "1983-12-30"
+  end_date:   "2024-09-30"
+
+data:
+  nss_file: "data/feds200628.csv"
+  resample_frequency: "W-Fri"   # weekly, Friday close, last observation
+
+backtest:
+  rebalance: weekly
+  cash_rate: nss_1w              # 1-week NSS zero rate as cash reinvestment
+
+# Market realism cost parameters (Step 4a)
+# Set to 0 for ideal frictionless backtest; set to realistic values for comparison.
+costs:
+  tc_bps: 0.0             # one-way transaction cost per leg in bps
+                          # 0.25bps = realistic minimum for on-the-run Treasuries
+                          # At 2% margin: 0.25bps × 2 legs × 52 weeks / 2% ≈ 13% p.a. drag
+  repo_spread_bps: 0.0    # repo spread over y7d on the long 2y leg
+                          # 5–25bps is typical; spikes to 50–100bps in stressed markets
+
+# Risk module (Step 4b)
+risk:
+  gamma_shock_bps: 10            # basis points for convexity shock display
+  var_confidence: 0.99           # VaR and ES confidence level
+  gamma_vol_window: 52           # rolling window (weeks) for realized vol in convexity drag
+  stress_scenarios:
+    - name: bear_steepener       # 10y rises, 2y flat — steepener gains on DV01 but pays convexity
+      dy2:  0.0                  # yield change in percentage points (÷100 = decimal)
+      dy10: 1.0                  # +100bps on 10y
+    - name: bull_flattener       # 2y falls, 10y flat — steepener loses on DV01
+      dy2: -0.5                  # -50bps on 2y
+      dy10: 0.0
+    - name: parallel_up          # parallel +100bps — DV01 neutral, convexity loses
+      dy2:  1.0
+      dy10: 1.0
+    - name: parallel_down        # parallel -100bps — DV01 neutral, convexity loses
+      dy2: -1.0
+      dy10: -1.0
+    - name: bear_flattener       # 2022-like: front end rises faster
+      dy2:  2.0                  # +200bps on 2y
+      dy10: 1.0                  # +100bps on 10y → curve flattens/inverts
+    - name: taper_tantrum        # 2013-like: rapid long-end selloff
+      dy2:  0.5
+      dy10: 1.5
+
+# Butterfly configuration (Step 4d)
+butterfly:
+  type: 2s5s10s
+  tenors: [2, 5, 10]
+  construction: equal_wing_dv01   # each wing contributes DD5/2 of dollar duration
+  margins:
+    - 0.02
+    - 0.10
+
+# Regime classification (Step 4e)
+regimes:
+  fed_cycle_window: 13            # weeks lookback for rate change (≈ 1 quarter)
+  hike_threshold_bps: 25.0        # minimum bps rise over window to classify as hiking
+  cut_threshold_bps: 25.0         # minimum bps fall (positive) to classify as cutting
+  curve_shape_window: 13          # weeks lookback for spread direction
+  direction_threshold_bps: 10.0   # minimum bps change in spread to classify direction

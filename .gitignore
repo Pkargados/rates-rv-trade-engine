@@ -1,0 +1,33 @@
+# Data (Fed H.15 source file — 13MB, not tracked)
+data/feds200628.csv
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Environments
+.env
+.venv
+venv/
+env/
+
+# Project-specific exclusions
+original/
+report/
+memory.md
+CLAUDE (2).md
+
+# OS
+.DS_Store
+Thumbs.db
