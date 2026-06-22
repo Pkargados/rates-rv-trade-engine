@@ -89,11 +89,11 @@ The engine and attribution code are leg-count agnostic. The butterfly was added 
 
 Long 2y, short 10y. Hedge ratio `hr = DD₁₀/DD₂ ≈ 5`. Rebalanced weekly.
 
-The DV01-neutral sizing creates a 5:1 notional asymmetry — the long 2y leg is much larger than the short 10y leg — which makes carry structurally positive in most curve environments (approximately 85% of weeks historically).
+The DV01-neutral hedge ratio creates a roughly 5:1 notional asymmetry because a 10-year bond has approximately five times the dollar duration of a 2-year bond. The position is therefore long a much larger amount of 2-year exposure and short a smaller amount of 10-year exposure. In an upward-sloping yield curve environment, this typically generates positive carry because the higher-yielding 2-year leg dominates the financing cost of the short 10-year leg. Historically, carry was positive in approximately 85% of weeks.
 
-What kills the trade: the steepener is structurally short convexity (`dc₁₀ >> hr × dc₂`). In high-vol regimes (2022), the annualized convexity drag exceeded the accumulated carry over multiple prior quarters. At 50x leverage this effect is amplified 5× vs. 10x.
+What kills the trade: the steepener is structurally short convexity (`dc₁₀ >> hr × dc₂`). The short 10-year leg contributes substantially more convexity than the long 2-year leg contributes after DV01 scaling. During high-volatility rate regimes (e.g. 2022), convexity drag can overwhelm multiple quarters of accumulated carry. At 50× leverage, this effect becomes particularly severe.
 
-KRD decomposition shows the P&L is dominated by non-parallel yield moves, not the parallel shift that the DV01 hedge addresses.
+KRD decomposition shows that realized P&L is dominated by non-parallel curve movements (changes in slope), rather than the parallel yield shifts that the DV01 hedge neutralizes.
 
 ### 2s5s10s DV01-neutral butterfly — `src/strategies/butterfly.py`
 
